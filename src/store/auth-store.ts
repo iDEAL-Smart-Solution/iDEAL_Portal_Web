@@ -25,6 +25,8 @@ interface AuthStore extends AuthState {
   isBrandingLoading: boolean
 
   login: (credentials: LoginCredentials) => Promise<void>
+  forgotPassword: (email: string, schoolDomain: string) => Promise<void>
+  resetPassword: (token: string, newPassword: string, schoolDomain: string) => Promise<void>
   register: (data: RegisterData) => Promise<{ parentUin: string; message: string } | undefined>
   logout: () => void
   clearError: () => void
@@ -41,6 +43,13 @@ export const useAuthStore = create<AuthStore>()(
       error: null,
       publicBranding: null,
       isBrandingLoading: true,
+
+      forgotPassword: async (email, schoolDomain) => { 
+        await axiosInstance.post('/Auth/forgot-password', { email, schoolDomain, portal: 'main' }) 
+      },
+      resetPassword: async (token, newPassword, schoolDomain) => { 
+        await axiosInstance.post('/Auth/reset-password', { token, newPassword, schoolDomain, portal: 'main' }) 
+      },
 
       fetchPublicBranding: async (domain: string) => {
         set({ isBrandingLoading: true })

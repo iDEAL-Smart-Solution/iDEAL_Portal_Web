@@ -213,6 +213,7 @@ export default function LoginPage() {
                 <div className="flex justify-end">
                   <button
                     type="button"
+                    onClick={() => navigate('/auth/forgot-password')}
                     className="text-sm font-medium text-primary-600 transition hover:text-primary-700"
                   >
                     Forgot password?

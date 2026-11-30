@@ -6,6 +6,7 @@ import { useAuthStore } from '@/store'
 
 // Import pages
 import LoginPage from '@/pages/auth/LoginPage'
+import PasswordRecoveryPage from '@/pages/auth/PasswordRecoveryPage'
 import RegisterPage from '@/pages/auth/RegisterPage'
 import AdmissionForm from '@/pages/admission/AdmissionForm'
 import ApplicationStatus from '@/pages/admission/ApplicationStatus'
@@ -94,6 +95,8 @@ function App() {
           {/* Public routes */}
           <Route path="/" element={<LoginPage />} />
           <Route path="/auth/login" element={<LoginPage />} />
+          <Route path="/auth/forgot-password" element={<PasswordRecoveryPage />} />
+          <Route path="/auth/reset-password" element={<PasswordRecoveryPage reset />} />
           <Route path="/auth/register" element={<RegisterPage />} />
 
           {/* Student routes */}
