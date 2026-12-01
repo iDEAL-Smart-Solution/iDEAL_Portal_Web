@@ -16,6 +16,7 @@ import { FileText, Upload, Users, BookOpen, Eye, Trash2, AlertCircle, CheckCircl
 import type { CreateResultDto, StudentForResult, DetailedResult } from "@/store/results-store"
 import { showError, showSuccess, showWarning } from "@/lib/notifications"
 import axiosInstance from "@/services/api"
+import { calculateScores, emptyScores, maximaPayload, type ScoreEntry } from '@/lib/result-scores'
 
 export default function TeacherResults() {
   const { user } = useAuthStore()
@@ -50,18 +51,15 @@ export default function TeacherResults() {
   const [overwriteExisting, setOverwriteExisting] = useState(false)
   const [editingResultId, setEditingResultId] = useState<string | null>(null)
   const [isTemplateDownloading, setIsTemplateDownloading] = useState(false)
-  const [scoreShare, setScoreShare] = useState<{ caShare: number; examShare: number; caPerAssessment: number } | null>(null)
+  const [scoreShare, setScoreShare] = useState<{ caShare: number; examShare: number } | null>(null)
 
   const [resultForm, setResultForm] = useState({
     studentId: "",
     studentUin: "",
-    firstCA: 0,
-    secondCA: 0,
-    thirdCA: 0,
-    exam: 0,
+    ...emptyScores(),
   })
 
-  const [bulkResults, setBulkResults] = useState<Record<string, { firstCA: number; secondCA: number; thirdCA: number; exam: number }>>({})
+  const [bulkResults, setBulkResults] = useState<Record<string, ScoreEntry>>({})
 
   useEffect(() => {
     if (user?.id) {
@@ -101,7 +99,7 @@ export default function TeacherResults() {
         const next = { ...prev }
         studentsForResult.forEach((student) => {
           if (!next[student.id]) {
-            next[student.id] = { firstCA: 0, secondCA: 0, thirdCA: 0, exam: 0 }
+            next[student.id] = emptyScores()
           }
         })
         return next
@@ -133,15 +131,11 @@ export default function TeacherResults() {
     }
   }
 
-  const calculateTotal = (scores: { firstCA: number; secondCA: number; thirdCA: number; exam: number }) => {
-    return scores.firstCA + scores.secondCA + scores.thirdCA + scores.exam
-  }
-
   const updateBulkScore = (studentId: string, field: 'firstCA' | 'secondCA' | 'thirdCA' | 'exam', value: number) => {
     setBulkResults((prev) => ({
       ...prev,
       [studentId]: {
-        ...(prev[studentId] || { firstCA: 0, secondCA: 0, thirdCA: 0, exam: 0 }),
+        ...(prev[studentId] || emptyScores()),
         [field]: value,
       },
     }))
@@ -173,6 +167,10 @@ export default function TeacherResults() {
       showError('Please fill in all required fields')
       return
     }
+    if (!calculateScores(resultForm, scoreShare)) {
+      showError('Enter valid scores and maxima. At least one test and an exam maximum are required when their weights are greater than zero.')
+      return
+    }
 
     try {
       if (editingResultId) {
@@ -182,12 +180,13 @@ export default function TeacherResults() {
           second_CA_Score: resultForm.secondCA,
           third_CA_Score: resultForm.thirdCA,
           exam_Score: resultForm.exam,
+          ...maximaPayload(resultForm),
         }
         await updateResult(updateData)
         showSuccess('Result updated successfully!')
         setUploadDialogOpen(false)
         setEditingResultId(null)
-        setResultForm({ studentId: '', studentUin: '', firstCA: 0, secondCA: 0, thirdCA: 0, exam: 0 })
+        setResultForm({ studentId: '', studentUin: '', ...emptyScores() })
         if (selectedSubject) fetchResultsBySubject(selectedSubject)
       } else {
         const data: CreateResultDto = {
@@ -199,6 +198,7 @@ export default function TeacherResults() {
           second_CA_Score: resultForm.secondCA,
           third_CA_Score: resultForm.thirdCA,
           exam_Score: resultForm.exam,
+          ...maximaPayload(resultForm),
           term: selectedTerm,
           session: currentSession.name,
         }
@@ -206,7 +206,7 @@ export default function TeacherResults() {
         await createResult(data)
         showSuccess('Result uploaded successfully!')
         setUploadDialogOpen(false)
-        setResultForm({ studentId: '', studentUin: '', firstCA: 0, secondCA: 0, thirdCA: 0, exam: 0 })
+        setResultForm({ studentId: '', studentUin: '', ...emptyScores() })
         if (selectedSubjectCode) fetchStudentsBySubject(selectedSubject)
       }
     } catch (err: any) {
@@ -236,6 +236,7 @@ export default function TeacherResults() {
             second_CA_Score: scores.secondCA,
             third_CA_Score: scores.thirdCA,
             exam_Score: scores.exam,
+            ...maximaPayload(scores),
             term: selectedTerm,
             session: currentSession.name,
           }
@@ -260,10 +261,7 @@ export default function TeacherResults() {
     setResultForm({
       studentId: student.id,
       studentUin: student.uin,
-      firstCA: 0,
-      secondCA: 0,
-      thirdCA: 0,
-      exam: 0,
+      ...emptyScores(),
     })
     setUploadDialogOpen(true)
   }
@@ -288,6 +286,10 @@ export default function TeacherResults() {
       secondCA: result.secondCAScore ?? 0,
       thirdCA: result.thirdCAScore ?? 0,
       exam: result.examScore ?? 0,
+      firstMaximum: result.firstMaximum ?? 0,
+      secondMaximum: result.secondMaximum ?? 0,
+      thirdMaximum: result.thirdMaximum ?? 0,
+      examMaximum: result.examMaximum ?? 0,
     })
     setUploadDialogOpen(true)
   }
@@ -341,22 +343,22 @@ export default function TeacherResults() {
     {
       key: 'firstCAScore' as keyof DetailedResult,
       label: '1st CA',
-      render: (value: number) => <span className="text-center">{value}/{scoreShare?.caPerAssessment ?? '—'}</span>,
+      render: (value: number) => <span className="text-center">{value}</span>,
     },
     {
       key: 'secondCAScore' as keyof DetailedResult,
       label: '2nd CA',
-      render: (value: number) => <span className="text-center">{value}/{scoreShare?.caPerAssessment ?? '—'}</span>,
+      render: (value: number) => <span className="text-center">{value}</span>,
     },
     {
       key: 'thirdCAScore' as keyof DetailedResult,
       label: '3rd CA',
-      render: (value: number) => <span className="text-center">{value}/{scoreShare?.caPerAssessment ?? '—'}</span>,
+      render: (value: number) => <span className="text-center">{value}</span>,
     },
     {
       key: 'examScore' as keyof DetailedResult,
       label: 'Exam',
-      render: (value: number) => <span className="text-center">{value}/{scoreShare?.examShare ?? '—'}</span>,
+      render: (value: number) => <span className="text-center">{value}</span>,
     },
     {
       key: 'totalScore' as keyof DetailedResult,
@@ -523,10 +525,10 @@ export default function TeacherResults() {
                           <td className="p-3"><Badge variant="outline">{result.subjectCode}</Badge></td>
                           <td className="p-3">{result.term}</td>
                           <td className="p-3">{result.academicYear}</td>
-                          <td className="p-3 text-center">{result.firstCAScore}/{scoreShare?.caPerAssessment ?? '—'}</td>
-                          <td className="p-3 text-center">{result.secondCAScore}/{scoreShare?.caPerAssessment ?? '—'}</td>
-                          <td className="p-3 text-center">{result.thirdCAScore}/{scoreShare?.caPerAssessment ?? '—'}</td>
-                          <td className="p-3 text-center">{result.examScore}/{scoreShare?.examShare ?? '—'}</td>
+                          <td className="p-3 text-center">{result.firstCAScore}{result.firstMaximum != null ? `/${result.firstMaximum}` : ''}</td>
+                          <td className="p-3 text-center">{result.secondCAScore}{result.secondMaximum != null ? `/${result.secondMaximum}` : ''}</td>
+                          <td className="p-3 text-center">{result.thirdCAScore}{result.thirdMaximum != null ? `/${result.thirdMaximum}` : ''}</td>
+                          <td className="p-3 text-center">{result.examScore}{result.examMaximum != null ? `/${result.examMaximum}` : ''}</td>
                           <td className="p-3 text-center">
                             <Badge
                               variant="outline"
@@ -651,7 +653,7 @@ export default function TeacherResults() {
                       Import Results from Excel
                     </CardTitle>
                     <CardDescription>
-                      Upload a .xlsx file with student results. Excel must contain: StudentUIN, FirstCA, SecondCA, ThirdCA, Exam columns.
+                      Upload a .xlsx file with raw scores and their maxima. Download the latest template; leave unused tests at zero.
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -862,28 +864,23 @@ export default function TeacherResults() {
                 <p className="text-sm font-mono">{resultForm.studentUin}</p>
               </div>
 
+              <p className="text-sm text-muted-foreground">Enter each raw score and its maximum. Leave an unused test at 0 / 0.</p>
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="firstCA">1st CA Score (Max {scoreShare?.caPerAssessment ?? '…'})</Label>
-                  <Input id="firstCA" type="number" min="0" max={scoreShare?.caPerAssessment} step="any" value={resultForm.firstCA} onChange={(event) => setResultForm({ ...resultForm, firstCA: Number(event.target.value) })} required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="secondCA">2nd CA Score (Max {scoreShare?.caPerAssessment ?? '…'})</Label>
-                  <Input id="secondCA" type="number" min="0" max={scoreShare?.caPerAssessment} step="any" value={resultForm.secondCA} onChange={(event) => setResultForm({ ...resultForm, secondCA: Number(event.target.value) })} required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="thirdCA">3rd CA Score (Max {scoreShare?.caPerAssessment ?? '…'})</Label>
-                  <Input id="thirdCA" type="number" min="0" max={scoreShare?.caPerAssessment} step="any" value={resultForm.thirdCA} onChange={(event) => setResultForm({ ...resultForm, thirdCA: Number(event.target.value) })} required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="exam">Exam Score (Max {scoreShare?.examShare ?? '…'})</Label>
-                  <Input id="exam" type="number" min="0" max={scoreShare?.examShare} step="any" value={resultForm.exam} onChange={(event) => setResultForm({ ...resultForm, exam: Number(event.target.value) })} required />
-                </div>
+                {([
+                  ['1st test', 'firstCA', 'firstMaximum'], ['2nd test', 'secondCA', 'secondMaximum'],
+                  ['3rd test', 'thirdCA', 'thirdMaximum'], ['Exam', 'exam', 'examMaximum'],
+                ] as const).map(([label, scoreKey, maxKey]) => <div className="space-y-2" key={scoreKey}>
+                  <Label htmlFor={scoreKey}>{label} score</Label>
+                  <Input id={scoreKey} type="number" min="0" step="any" value={resultForm[scoreKey]} onChange={event => setResultForm({ ...resultForm, [scoreKey]: Number(event.target.value) })} required />
+                  <Label htmlFor={maxKey}>{label} maximum</Label>
+                  <Input id={maxKey} type="number" min="0" step="any" value={resultForm[maxKey]} onChange={event => setResultForm({ ...resultForm, [maxKey]: Number(event.target.value) })} required />
+                </div>)}
               </div>
 
               <div className="rounded-lg bg-primary-50 p-3">
-                <p className="text-sm text-muted-foreground">Total Score</p>
-                <p className="text-2xl font-bold text-primary-600">{calculateTotal(resultForm)}</p>
+                <p className="text-sm text-muted-foreground">Test contribution / {scoreShare?.caShare ?? '—'}: {calculateScores(resultForm, scoreShare)?.ca.toFixed(2) ?? '—'}</p>
+                <p className="text-sm text-muted-foreground">Exam contribution / {scoreShare?.examShare ?? '—'}: {calculateScores(resultForm, scoreShare)?.exam.toFixed(2) ?? '—'}</p>
+                <p className="text-2xl font-bold text-primary-600">Total / 100: {calculateScores(resultForm, scoreShare)?.total ?? '—'}</p>
               </div>
 
               <div className="flex justify-end gap-2">

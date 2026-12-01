@@ -36,6 +36,7 @@ interface SubmissionDetailRow {
   second_CA_Score: number
   third_CA_Score: number
   exam_Score: number
+  firstMaximum?: number | null; secondMaximum?: number | null; thirdMaximum?: number | null; examMaximum?: number | null
   total_Score: number
   grade: string
   remark?: string
@@ -63,6 +64,7 @@ const normalizeSubmissionRows = (rows: any[]): SubmissionDetailRow[] => rows.map
     second_CA_Score: secondCA,
     third_CA_Score: thirdCA,
     exam_Score: exam,
+    firstMaximum: row.firstMaximum, secondMaximum: row.secondMaximum, thirdMaximum: row.thirdMaximum, examMaximum: row.examMaximum,
     total_Score: total,
     grade: row.grade ?? 'N/A',
     status: row.status ?? 'PendingApproval',
@@ -401,10 +403,10 @@ export default function TeacherResultApproval() {
                             <div className="text-xs text-text-tertiary">{row.className || 'No class'}</div>
                           </td>
                           <td className="py-3 pr-4 font-mono text-xs">{row.studentUin}</td>
-                          <td className="py-3 pr-4">{row.first_CA_Score}</td>
-                          <td className="py-3 pr-4">{row.second_CA_Score}</td>
-                          <td className="py-3 pr-4">{row.third_CA_Score}</td>
-                          <td className="py-3 pr-4">{row.exam_Score}</td>
+                          <td className="py-3 pr-4">{row.first_CA_Score}{row.firstMaximum != null ? ` / ${row.firstMaximum}` : ''}</td>
+                          <td className="py-3 pr-4">{row.second_CA_Score}{row.secondMaximum != null ? ` / ${row.secondMaximum}` : ''}</td>
+                          <td className="py-3 pr-4">{row.third_CA_Score}{row.thirdMaximum != null ? ` / ${row.thirdMaximum}` : ''}</td>
+                          <td className="py-3 pr-4">{row.exam_Score}{row.examMaximum != null ? ` / ${row.examMaximum}` : ''}</td>
                           <td className="py-3 pr-4 font-medium">{row.total_Score}</td>
                           <td className="py-3 pr-4">
                             <Badge variant={row.grade === 'A' ? 'default' : 'secondary'}>{row.grade || 'N/A'}</Badge>

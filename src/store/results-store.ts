@@ -11,6 +11,10 @@ export interface DetailedResult extends Result {
   thirdCAScore: number
   examScore: number
   totalScore: number
+  firstMaximum?: number | null
+  secondMaximum?: number | null
+  thirdMaximum?: number | null
+  examMaximum?: number | null
 }
 
 // ───── Report Card Types ─────
@@ -24,6 +28,12 @@ export interface SubjectResultDto {
   totalScore: number
   grade: string
   remark: string
+  caContribution?: number | null
+  examContribution?: number | null
+  firstMaximum?: number | null
+  secondMaximum?: number | null
+  thirdMaximum?: number | null
+  examMaximum?: number | null
 }
 
 export interface SingleTermReportCardDto {
@@ -56,6 +66,9 @@ export interface MidTermSubjectResultDto {
   second_CA_Score: number
   third_CA_Score: number
   continuousAssessmentTotal: number
+  firstMaximum?: number | null
+  secondMaximum?: number | null
+  thirdMaximum?: number | null
 }
 
 export interface SingleMidTermReportCardDto {
@@ -123,6 +136,10 @@ export interface CreateResultDto {
   second_CA_Score: number
   third_CA_Score: number
   exam_Score: number
+  first_CA_Maximum: number
+  second_CA_Maximum: number
+  third_CA_Maximum: number
+  exam_Maximum: number
   term: number // 1 = first, 2 = second, 3 = third
   session: string
 }
@@ -134,6 +151,10 @@ export interface UpdateResultDto {
   second_CA_Score: number
   third_CA_Score: number
   exam_Score: number
+  first_CA_Maximum: number
+  second_CA_Maximum: number
+  third_CA_Maximum: number
+  exam_Maximum: number
 }
 
 // Student for result entry
@@ -617,6 +638,10 @@ export const useResultsStore = create<ResultsStore>((set, get) => ({
           secondCAScore: secondCA,
           thirdCAScore: thirdCA,
           examScore: exam,
+          firstMaximum: item.first_CA_Maximum ?? null,
+          secondMaximum: item.second_CA_Maximum ?? null,
+          thirdMaximum: item.third_CA_Maximum ?? null,
+          examMaximum: item.exam_Maximum ?? null,
           totalScore: total,
           score: total,
           grade,

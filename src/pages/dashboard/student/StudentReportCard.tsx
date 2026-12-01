@@ -279,8 +279,8 @@ function SingleTermReportCardView({
   data: SingleTermReportCardDto
   termNum: number
 }) {
-  const caTotal = (s: { firstCA: number; secondCA: number; thirdCA: number }) =>
-    s.firstCA + s.secondCA + s.thirdCA
+  const caTotal = (s: { firstCA: number; secondCA: number; thirdCA: number; caContribution?: number | null }) =>
+    Number((s.caContribution ?? (s.firstCA + s.secondCA + s.thirdCA)).toFixed(2))
 
   return (
     <Card className="overflow-hidden border-0 shadow-lg">
@@ -389,7 +389,7 @@ function SingleTermReportCardView({
                   Continues<br />Assessment
                 </th>
                 <th className="border border-blue-800 px-1 py-2 text-center font-semibold w-14">
-                  Exam<br />Score
+                  Exam<br />Contribution
                 </th>
                 <th className="border border-blue-800 px-1 py-2 text-center font-semibold w-16">
                   {termLabel(termNum)}<br />Score (%)
@@ -418,7 +418,7 @@ function SingleTermReportCardView({
                     {caTotal(subj)}
                   </td>
                   <td className="border border-gray-300 px-1 py-1.5 text-center">
-                    {subj.exam}
+                    {Number((subj.examContribution ?? subj.exam).toFixed(2))}
                   </td>
                   <td className="border border-gray-300 px-1 py-1.5 text-center font-semibold">
                     {subj.totalScore}
@@ -629,7 +629,7 @@ function MidTermReportCardView({ data }: { data: SingleMidTermReportCardDto }) {
               <th className="border border-blue-800 px-1 py-2 text-center font-semibold">1st CA</th>
               <th className="border border-blue-800 px-1 py-2 text-center font-semibold">2nd CA</th>
               <th className="border border-blue-800 px-1 py-2 text-center font-semibold">3rd CA</th>
-              <th className="border border-blue-800 px-1 py-2 text-center font-semibold">CA Total</th>
+              <th className="border border-blue-800 px-1 py-2 text-center font-semibold">CA contribution</th>
             </tr></thead>
             <tbody>{data.subjects.map((subject, index) => (
               <tr key={subject.subjectCode} className={index % 2 === 0 ? "bg-white" : "bg-blue-50/40"}>
@@ -1059,7 +1059,7 @@ function buildMidTermPrintHtml(data: SingleMidTermReportCardDto): string {
     <tr><td></td><td></td><td>Weight at the end of term</td><td></td></tr>
   </table>
   <table><tr><td class="sh" colspan="5">Mid-term Assessment — Continuous Assessment Only</td></tr></table>
-  <table class="at"><thead><tr><th style="text-align:left">SUBJECTS</th><th>1st CA</th><th>2nd CA</th><th>3rd CA</th><th>CA Total</th></tr></thead><tbody>${rows}</tbody></table>
+  <table class="at"><thead><tr><th style="text-align:left">SUBJECTS</th><th>1st CA</th><th>2nd CA</th><th>3rd CA</th><th>CA contribution</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="bg">
     <div><h4>Grading Method</h4><table>${gradingRows}</table></div>
     <div><h4>Effectiveness</h4><table><tr><th></th><th class="c">5</th><th class="c">4</th><th class="c">3</th><th class="c">2</th><th class="c">1</th></tr>${effectivenessRows}</table></div>
@@ -1078,8 +1078,8 @@ function buildSingleTermPrintHtml(
   data: SingleTermReportCardDto,
   termNum: number,
 ): string {
-  const caTotal = (s: { firstCA: number; secondCA: number; thirdCA: number }) =>
-    s.firstCA + s.secondCA + s.thirdCA
+  const caTotal = (s: { firstCA: number; secondCA: number; thirdCA: number; caContribution?: number | null }) =>
+    Number((s.caContribution ?? (s.firstCA + s.secondCA + s.thirdCA)).toFixed(2))
 
   const subjectRows = data.subjects
     .map(
@@ -1087,7 +1087,7 @@ function buildSingleTermPrintHtml(
         <td class="subj">${s.subjectName.toUpperCase()}</td>
         <td class="c">100</td>
         <td class="c">${caTotal(s)}</td>
-        <td class="c">${s.exam}</td>
+        <td class="c">${Number((s.examContribution ?? s.exam).toFixed(2))}</td>
         <td class="c b">${s.totalScore}</td>
         <td class="c b">${s.grade}</td>
         <td class="c">${s.remark}</td>
@@ -1175,7 +1175,7 @@ function buildSingleTermPrintHtml(
       <th style="text-align:left">SUBJECTS</th>
       <th>Marks<br>Obtainable</th>
       <th>Continues<br>Assessment</th>
-      <th>Exam<br>Score</th>
+      <th>Exam<br>Contribution</th>
       <th>${termLabel(termNum)}<br>Score (%)</th>
       <th>Grade</th>
       <th>Remarks</th>
