@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/loading-spinner'
 
 type FormKey =
+  | 'userName'
   | 'phoneNumber'
   | 'address'
   | 'gender'
@@ -25,6 +26,7 @@ type FieldConfig = {
 }
 
 const fieldConfig: Record<FormKey, FieldConfig> = {
+  userName: { label: 'Username', type: 'text' },
   phoneNumber: { label: 'Phone Number', type: 'tel' },
   address: { label: 'Address', type: 'text' },
   gender: { label: 'Gender', type: 'select', placeholder: 'Select gender' },
@@ -41,6 +43,8 @@ const normalizeMissingField = (field: string): FormKey | null => {
   const normalized = field.trim().toLowerCase()
 
   switch (normalized) {
+    case 'username':
+      return 'userName'
     case 'phonenumber':
       return 'phoneNumber'
     case 'address':
@@ -67,6 +71,7 @@ export default function CompleteProfile() {
   const { user } = useAuthStore()
   const { completeProfile } = useProfileStore()
   const [formData, setFormData] = useState<Record<FormKey, string | File | null>>({
+    userName: '',
     phoneNumber: '',
     address: '',
     gender: '',
@@ -106,7 +111,7 @@ export default function CompleteProfile() {
       }
     })()
 
-    const nextMissing = mappedMissing.length > 0 ? mappedMissing : sessionMissing
+    const nextMissing = user.missingProfileFields ? mappedMissing : sessionMissing
     setMissingFields(Array.from(new Set(nextMissing)))
 
     setFormData((current) => ({
@@ -116,7 +121,7 @@ export default function CompleteProfile() {
     }))
   }, [user, navigate])
 
-  const visibleFields = missingFields
+  const visibleFields = Array.from(new Set([...missingFields, 'profilePicture' as FormKey]))
 
   if (!user) return null
 
@@ -159,32 +164,23 @@ export default function CompleteProfile() {
 
     try {
       const basePayload = {
+        userName: String(formData.userName || ''),
         phoneNumber: String(formData.phoneNumber || ''),
         address: String(formData.address || ''),
         gender: String(formData.gender || ''),
         profilePicture: formData.profilePicture instanceof File ? formData.profilePicture : null,
       }
 
-      if (userRole === 'student') {
-        const requiredStudentFields: FormKey[] = [
-          'phoneNumber',
-          'address',
-          'gender',
-          'dateOfBirth',
-          'sessionAdmitted',
-          'birthCertificate',
-          'previousResult',
-        ]
-
-        for (const field of requiredStudentFields) {
-          const value = formData[field]
-          if (value === null || value === undefined || value === '') {
-            showError(`${fieldConfig[field].label} is required`)
-            setIsSubmitting(false)
-            return
-          }
+      for (const field of missingFields) {
+        if (fieldConfig[field].optional) continue
+        const value = formData[field]
+        if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) {
+          showError(`${fieldConfig[field].label} is required`)
+          return
         }
+      }
 
+      if (userRole === 'student') {
         const response = await completeProfile({
           userRole: 'student',
           formData: {
@@ -197,32 +193,21 @@ export default function CompleteProfile() {
         })
 
         if (response.success) {
-          useAuthStore.setState({ user: { ...user, isProfileComplete: true, missingProfileFields: [] } })
+          useAuthStore.setState({ user: { ...user, isProfileComplete: true, requiresProfileCompletion: false, missingProfileFields: [] } })
           navigate('/dashboard/student')
           return
         }
 
         showError(response.message || 'Failed to update profile')
       } else if (userRole === 'staff') {
-        const requiredStaffFields: FormKey[] = ['phoneNumber', 'address', 'gender']
-
-        for (const field of requiredStaffFields) {
-          const value = formData[field]
-          if (value === null || value === undefined || value === '') {
-            showError(`${fieldConfig[field].label} is required`)
-            setIsSubmitting(false)
-            return
-          }
-        }
-
         const response = await completeProfile({
           userRole: 'staff',
           formData: basePayload,
         })
 
         if (response.success) {
-          useAuthStore.setState({ user: { ...user, isProfileComplete: true, missingProfileFields: [] } })
-          navigate('/dashboard/staff')
+          useAuthStore.setState({ user: { ...user, isProfileComplete: true, requiresProfileCompletion: false, missingProfileFields: [] } })
+          navigate('/dashboard/teacher')
           return
         }
 

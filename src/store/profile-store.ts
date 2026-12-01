@@ -11,6 +11,7 @@ interface ProfileState {
 interface CompleteProfileParams {
   userRole: UserRole
   formData: {
+    userName?: string
     phoneNumber: string
     address: string
     gender: string
@@ -68,6 +69,7 @@ export const useProfileStore = create<ProfileStore>((set) => ({
       submitData.append("PhoneNumber", formData.phoneNumber)
       submitData.append("Address", formData.address)
       submitData.append("Gender", formData.gender)
+      if (formData.userName) submitData.append("UserName", formData.userName)
 
       if (formData.profilePicture) {
         submitData.append("ProfilePicture", formData.profilePicture)
