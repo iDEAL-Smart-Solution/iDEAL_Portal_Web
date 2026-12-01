@@ -124,7 +124,7 @@ export default function LoginPage() {
           className="relative hidden flex-col justify-end overflow-y-auto rounded-2xl text-slate-800 lg:flex"
           style={{
             backgroundImage: publicBranding?.schoolLogoFilePath
-              ? `url(${resolveMediaUrl(publicBranding.schoolLogoFilePath)})`
+              ? `url(${JSON.stringify(resolveMediaUrl(publicBranding.schoolLogoFilePath))})`
               : undefined,
             backgroundColor: publicBranding?.schoolLogoFilePath ? "transparent" : "#d1d5db",
             backgroundSize: "cover",
