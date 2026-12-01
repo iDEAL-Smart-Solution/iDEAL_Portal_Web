@@ -39,6 +39,7 @@ import TeacherResultApproval from '@/pages/dashboard/teacher/TeacherResultApprov
 
 import AspirantDashboard from '@/pages/dashboard/aspirant/AspirantDashboard'
 import CompleteProfile from '@/pages/profile/CompleteProfile'
+import EditProfile from '@/pages/profile/EditProfile'
 // Performance / Analytics pages
 import { StudentPerformancePage } from '@/pages/dashboard/student/Performance'
 import { TeacherPerformancePage } from '@/pages/dashboard/teacher/Performance'
@@ -250,6 +251,11 @@ function App() {
           } />
 
           {/* Profile completion for migrated users */}
+          <Route path="/profile" element={
+            <ProtectedRoute allowedRoles={['student', 'staff']}>
+              <EditProfile />
+            </ProtectedRoute>
+          } />
           <Route path="/profile/complete" element={
             <ProtectedRoute>
               <CompleteProfile />

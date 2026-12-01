@@ -155,7 +155,9 @@ function DesktopProfile() {
           )}
         </div>
         <div className="border-t">
-          <button className="w-full text-left px-3 py-2 hover:bg-neutral-50" onClick={() => navigate('/settings')}>Settings</button>
+          {(user.role === 'student' || user.role === 'staff') && (
+            <button className="w-full text-left px-3 py-2 hover:bg-neutral-50" onClick={() => navigate('/profile')}>My Profile</button>
+          )}
           <button className="w-full text-left px-3 py-2 text-red-600 hover:bg-neutral-50" onClick={handleLogout}>Sign out</button>
         </div>
       </div>

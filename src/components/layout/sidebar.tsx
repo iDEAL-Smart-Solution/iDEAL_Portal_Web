@@ -13,6 +13,7 @@ import {
   LogOut,
   ClipboardList,
   ClipboardCheck,
+  UserCircle,
 } from "lucide-react"
 import { getBrandingSubtitle, resolveSchoolBranding, SchoolBrandHeader } from "./school-branding"
 
@@ -74,6 +75,9 @@ export function Sidebar() {
     if (item.id !== 'results-approval' && item.id !== 'class-comments') return true
     return user.role === 'staff' ? canAccessApproval : false
   })
+  if (user.role === 'staff' || user.role === 'student') {
+    navigation.push({ id: 'profile', name: 'My Profile', href: '/profile', icon: UserCircle, description: 'Update your personal details' })
+  }
   // If backend flagged profile as incomplete or user is migrated, surface a completion link
   if ((user.requiresProfileCompletion || user.isMigrated) && user.isProfileComplete === false) {
     // Avoid duplicate entry

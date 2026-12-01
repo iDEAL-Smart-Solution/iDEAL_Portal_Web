@@ -3,6 +3,19 @@ import axiosInstance from "@/services/api"
 
 type UserRole = "student" | "staff"
 
+export interface SelfProfile {
+  firstName: string
+  lastName: string
+  middleName: string | null
+  email: string
+  uin: string
+  userName: string | null
+  phoneNumber: string | null
+  address: string | null
+  gender: string | null
+  profilePicture: string | null
+}
+
 interface ProfileState {
   isLoading: boolean
   error: string | null
@@ -24,6 +37,8 @@ interface CompleteProfileParams {
 }
 
 interface ProfileStore extends ProfileState {
+  getSelfProfile: () => Promise<SelfProfile>
+  updateSelfProfile: (data: FormData) => Promise<SelfProfile>
   completeProfile: (params: CompleteProfileParams) => Promise<{ success: boolean; message?: string }>
   clearError: () => void
 }
@@ -31,6 +46,9 @@ interface ProfileStore extends ProfileState {
 export const useProfileStore = create<ProfileStore>((set) => ({
   isLoading: false,
   error: null,
+
+  getSelfProfile: async () => (await axiosInstance.get<SelfProfile>("/Profile/me")).data,
+  updateSelfProfile: async (data) => (await axiosInstance.put<{ data: SelfProfile }>("/Profile/me", data)).data.data,
 
   completeProfile: async ({ userRole, formData }) => {
     set({ isLoading: true, error: null })
