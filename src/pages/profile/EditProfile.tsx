@@ -104,8 +104,13 @@ export default function EditProfile() {
                 {[{ label: 'UIN', value: profile.uin }, { label: 'Email', value: profile.email },
                   ...(user?.role === 'staff' ? [{ label: 'Username', value: profile.userName || '' }] : [])].map(({ label, value }) => (
                   <div key={label} className="space-y-2">
-                    <label htmlFor={`readonly-${label}`} className="block text-sm font-medium">{label}</label>
-                    <input id={`readonly-${label}`} value={value} readOnly className={`${inputClass} bg-neutral-100 text-neutral-600`} />
+                    <div className="flex items-center gap-2">
+                      <span id={`account-${label}`} className="text-sm font-medium">{label}</span>
+                      <span className="text-xs text-text-tertiary">Read only</span>
+                    </div>
+                    <div aria-labelledby={`account-${label}`} className="w-full rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-2 text-neutral-600 break-all">
+                      {value || '—'}
+                    </div>
                   </div>
                 ))}
                 <p className="text-sm text-text-tertiary">Contact your school administrator if your account details need changing.</p>
