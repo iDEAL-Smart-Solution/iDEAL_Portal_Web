@@ -42,7 +42,7 @@ export const useProfileStore = create<ProfileStore>((set) => ({
         submitData.append("PhoneNumber", formData.phoneNumber)
         submitData.append("Address", formData.address)
         submitData.append("Gender", formData.gender)
-        submitData.append("DateOfBirth", formData.dateOfBirth || "")
+        if (formData.dateOfBirth) submitData.append("DateOfBirth", formData.dateOfBirth)
         submitData.append("SessionAdmitted", formData.sessionAdmitted || "")
 
         if (formData.birthCertificate) {

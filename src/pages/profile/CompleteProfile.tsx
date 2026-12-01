@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore, useProfileStore } from '@/store'
 import { showError } from '@/lib/notifications'
@@ -84,6 +84,7 @@ export default function CompleteProfile() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [missingFields, setMissingFields] = useState<FormKey[]>([])
   const [imagePreviews, setImagePreviews] = useState<Partial<Record<FormKey, string>>>({})
+  const previewsRef = useRef<Partial<Record<FormKey, string>>>({})
 
   const userRole = user?.role?.toLowerCase() || ''
 
@@ -123,40 +124,33 @@ export default function CompleteProfile() {
 
   const visibleFields = Array.from(new Set([...missingFields, 'profilePicture' as FormKey]))
 
-  if (!user) return null
-
   const handleInputChange = (field: FormKey, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
   const handleFileChange = (field: FormKey, file: File | null) => {
-    setImagePreviews((prev) => {
-      const currentPreview = prev[field]
-      if (currentPreview) {
-        URL.revokeObjectURL(currentPreview)
-      }
-
-      if (file && file.type.startsWith('image/')) {
-        return { ...prev, [field]: URL.createObjectURL(file) }
-      }
-
-      const next = { ...prev }
-      delete next[field]
-      return next
-    })
+    const currentPreview = previewsRef.current[field]
+    if (currentPreview) URL.revokeObjectURL(currentPreview)
+    const next = { ...previewsRef.current }
+    if (file && file.type.startsWith('image/')) next[field] = URL.createObjectURL(file)
+    else delete next[field]
+    previewsRef.current = next
+    setImagePreviews(next)
 
     setFormData((prev) => ({ ...prev, [field]: file }))
   }
 
   useEffect(() => {
     return () => {
-      Object.values(imagePreviews).forEach((preview) => {
+      Object.values(previewsRef.current).forEach((preview) => {
         if (preview) {
           URL.revokeObjectURL(preview)
         }
       })
     }
-  }, [imagePreviews])
+  }, [])
+
+  if (!user) return null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -172,7 +166,7 @@ export default function CompleteProfile() {
       }
 
       for (const field of missingFields) {
-        if (fieldConfig[field].optional) continue
+        if (fieldConfig[field].optional && field !== 'profilePicture') continue
         const value = formData[field]
         if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) {
           showError(`${fieldConfig[field].label} is required`)
@@ -266,15 +260,19 @@ export default function CompleteProfile() {
                     <div key={field} className="flex flex-col space-y-2">
                       <label className="text-sm font-medium text-text-primary">
                         {config.label}
-                        {config.optional ? (
+                        {config.optional && !missingFields.includes(field) ? (
                           <span className="text-neutral-500 font-normal ml-1">(Optional)</span>
                         ) : null}
                       </label>
                       <input
                         type="file"
+                        accept={field === 'profilePicture' ? '.jpg,.jpeg,.png' : '.pdf,.docx,.png'}
                         onChange={(e) => handleFileChange(field, e.target.files?.[0] || null)}
                         className="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 text-black"
                       />
+                      <p className="text-sm text-text-tertiary">
+                        {field === 'profilePicture' ? 'JPG, JPEG or PNG' : 'PDF, DOCX or PNG'}; maximum 3 MB.
+                      </p>
                       {imagePreviews[field] ? (
                         <img
                           src={imagePreviews[field]}
