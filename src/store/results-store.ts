@@ -343,7 +343,7 @@ export const useResultsStore = create<ResultsStore>((set, get) => ({
         examScore: item.exam_Score,
         totalScore: item.total_Score,
         score: item.total_Score,
-        grade: calculateGrade(item.total_Score),
+        grade: item.grade ?? item.Grade ?? 'N/A',
         createdAt: new Date().toISOString(),
       }))
       
@@ -376,7 +376,7 @@ export const useResultsStore = create<ResultsStore>((set, get) => ({
         examScore: item.exam_Score,
         totalScore: item.total_Score,
         score: item.total_Score,
-        grade: calculateGrade(item.total_Score),
+        grade: item.grade ?? item.Grade ?? 'N/A',
         createdAt: new Date().toISOString(),
       }))
       
@@ -623,7 +623,7 @@ export const useResultsStore = create<ResultsStore>((set, get) => ({
         const thirdCA = Number(item.third_CA_Score ?? item.Third_CA_Score ?? item.thirdCaScore ?? 0)
         const exam = Number(item.exam_Score ?? item.Exam_Score ?? item.examScore ?? 0)
         const total = Number(item.total_Score ?? item.Total_Score ?? item.totalScore ?? (firstCA + secondCA + thirdCA + exam))
-        const grade = item.grade ?? item.Grade ?? calculateGrade(total)
+        const grade = item.grade ?? item.Grade ?? 'N/A'
 
         return {
           id: item.id,
@@ -665,14 +665,4 @@ function getTermName(term: number): string {
     case 3: return "Third Term"
     default: return `Term ${term}`
   }
-}
-
-// Helper function to calculate grade from total score
-function calculateGrade(score: number): string {
-  if (score >= 70) return "A"
-  if (score >= 60) return "B"
-  if (score >= 50) return "C"
-  if (score >= 45) return "D"
-  if (score >= 40) return "E"
-  return "F"
 }
