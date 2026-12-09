@@ -226,8 +226,17 @@ export default function CompleteProfile() {
           <CardHeader className="border-b border-neutral-200">
             <CardTitle className="text-2xl text-primary-500">Complete Your Profile</CardTitle>
             <CardDescription className="text-text-tertiary">
-              Please provide the required information to complete your account setup.
+              These details are optional to continue. You can complete them now or update them later from My Profile.
             </CardDescription>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting}
+              className="mt-4 w-full sm:w-auto"
+              onClick={() => navigate(userRole === 'student' ? '/dashboard/student' : '/dashboard/teacher')}
+            >
+              Skip for now and go to dashboard
+            </Button>
           </CardHeader>
           <CardContent className="pt-6">
             <form onSubmit={handleSubmit} className="space-y-6">
