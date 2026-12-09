@@ -312,6 +312,15 @@ export default function CompleteProfile() {
                     'Complete Profile'
                   )}
                 </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isSubmitting}
+                  className="h-11 rounded-lg"
+                  onClick={() => navigate(userRole === 'student' ? '/dashboard/student' : '/dashboard/teacher')}
+                >
+                  Skip for now
+                </Button>
               </div>
             </form>
           </CardContent>

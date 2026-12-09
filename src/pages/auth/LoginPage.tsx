@@ -32,10 +32,6 @@ export default function LoginPage() {
     if (error) showError(error)
 
     if (isAuthenticated && user) {
-      if ((user.isMigrated || user.requiresProfileCompletion) && user.isProfileComplete === false) {
-        navigate("/profile/complete")
-        return
-      }
       switch (user.role) {
         case "student":
           navigate("/dashboard/student")
@@ -63,10 +59,6 @@ export default function LoginPage() {
       await login({ uin, password })
       const state = useAuthStore.getState()
       if (state.isAuthenticated && state.user) {
-        if ((state.user.isMigrated || state.user.requiresProfileCompletion) && state.user.isProfileComplete === false) {
-          navigate("/profile/complete")
-          return
-        }
         switch (state.user.role) {
           case "student":
             navigate("/dashboard/student")

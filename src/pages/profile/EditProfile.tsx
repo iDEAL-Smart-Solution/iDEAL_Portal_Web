@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuthStore, useProfileStore, type SelfProfile } from '@/store'
 import { DashboardLayout } from '@/components/layout/dashboard-layout'
 import { Button } from '@/components/ui/button'
@@ -78,6 +79,16 @@ export default function EditProfile() {
             <CardDescription>Update your personal information and profile picture.</CardDescription>
           </CardHeader>
           <CardContent>
+            {user?.isProfileComplete === false && (
+              <div className="mb-6 rounded-lg border border-primary-200 bg-primary-50 p-4">
+                <p className="mb-3 text-sm text-text-primary">
+                  You can complete the remaining profile details whenever you’re ready.
+                </p>
+                <Button asChild variant="outline">
+                  <Link to="/profile/complete">Continue profile setup</Link>
+                </Button>
+              </div>
+            )}
             {loading ? <p>Loading profile...</p> : loadError || !profile ? (
               <p role="alert">Unable to load your profile. Please refresh the page and try again.</p>
             ) : (

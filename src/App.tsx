@@ -1,5 +1,5 @@
 import React from 'react'
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { ErrorBoundary } from '@/components/ui/error-boundary'
 import { ToastProvider } from '@/components/ui/toast-provider'
 import { useAuthStore } from '@/store'
@@ -59,7 +59,6 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; allowedRoles?: strin
   allowedRoles
 }) => {
   const { isAuthenticated, user } = useAuthStore()
-  const location = useLocation()
 
   if (!isAuthenticated) {
     return <Navigate to="/auth/login" replace />
@@ -72,17 +71,6 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; allowedRoles?: strin
   if (user && !isAllowedPortalRole(user.role)) {
     useAuthStore.getState().logout()
     return <Navigate to="/auth/login" replace />
-  }
-
-  // If user was migrated from CBT but hasn't completed profile, force completion
-  // Allow access to the completion page itself to avoid redirect loop
-  if (
-    user &&
-    ((user.isMigrated === true) || (user.requiresProfileCompletion === true)) &&
-    (user.isProfileComplete === false) &&
-    location.pathname !== '/profile/complete'
-  ) {
-    return <Navigate to="/profile/complete" replace />
   }
 
   return <>{children}</>
