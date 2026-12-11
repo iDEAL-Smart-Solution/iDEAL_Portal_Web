@@ -333,8 +333,10 @@ function SingleTermReportCardView({
           </div>
           {/* Row 2 */}
           <div className="flex divide-x divide-gray-300 border-t border-gray-300">
-            <InfoCell label="NO. IN CLASS" value={String(data.totalStudents)} className="flex-1" />
-            <InfoCell label="POSITION" value={formatPosition(data.position)} className="flex-1" />
+            {data.positioningEnabled && <>
+              <InfoCell label="NO. IN CLASS" value={String(data.totalStudents)} className="flex-1" />
+              <InfoCell label="POSITION" value={formatPosition(data.position)} className="flex-1" />
+            </>}
             <InfoCell label="GENDER" value={data.gender} className="flex-1" />
             <InfoCell label="STUDENT ID" value={data.studentUin} className="flex-[2]" />
           </div>
@@ -598,8 +600,10 @@ function MidTermReportCardView({ data }: { data: SingleMidTermReportCardDto }) {
             <InfoCell label="PERFORMANCE" value={`${data.percentage.toFixed(1)}%`} className="flex-1" />
           </div>
           <div className="flex divide-x divide-gray-300 border-t border-gray-300">
-            <InfoCell label="NO. IN CLASS" value={String(data.totalStudents)} className="flex-1" />
-            <InfoCell label="POSITION" value={formatPosition(data.position)} className="flex-1" />
+            {data.positioningEnabled && <>
+              <InfoCell label="NO. IN CLASS" value={String(data.totalStudents)} className="flex-1" />
+              <InfoCell label="POSITION" value={formatPosition(data.position)} className="flex-1" />
+            </>}
             <InfoCell label="GENDER" value={data.gender} className="flex-1" />
             <InfoCell label="STUDENT ID" value={data.studentUin} className="flex-[2]" />
           </div>
@@ -727,12 +731,12 @@ function CumulativeReportCardView({
             <InfoCell label="SESSION" value={data.session} className="flex-1" />
             <InfoCell label="CLASS" value={data.className} className="flex-1" />
             <InfoCell label="PERFORMANCE" value={`${data.cumulativePercentage.toFixed(1)}%`} className="flex-1" />
-            <InfoCell label="POSITION" value={formatPosition(data.cumulativePosition)} className="flex-1" />
+            {data.positioningEnabled && <InfoCell label="POSITION" value={formatPosition(data.cumulativePosition)} className="flex-1" />}
           </div>
           <div className="flex divide-x divide-gray-300 border-t border-gray-300">
             <InfoCell label="STUDENT ID" value={data.studentUin} className="flex-[2]" />
             <InfoCell label="GENDER" value={data.gender} className="flex-1" />
-            <InfoCell label="NO. IN CLASS" value={String(data.totalStudents)} className="flex-1" />
+            {data.positioningEnabled && <InfoCell label="NO. IN CLASS" value={String(data.totalStudents)} className="flex-1" />}
             <div className="flex-[2]" />
           </div>
         </div>
@@ -1049,7 +1053,7 @@ function buildMidTermPrintHtml(data: SingleMidTermReportCardDto): string {
   </div>
   <table class="info">
     <tr><td><span class="lbl">STUDENT'S NAME:</span> ${data.studentName}</td><td><span class="lbl">SESSION:</span> ${data.session}</td><td><span class="lbl">TERM:</span> ${termName}</td><td><span class="lbl">CLASS:</span> ${data.className}</td><td><span class="lbl">PERFORMANCE:</span> ${data.percentage.toFixed(1)}%</td></tr>
-    <tr><td><span class="lbl">NO. IN CLASS:</span> ${data.totalStudents}</td><td><span class="lbl">POSITION:</span> ${formatPosition(data.position)}</td><td><span class="lbl">GENDER:</span> ${data.gender}</td><td colspan="2"><span class="lbl">STUDENT ID:</span> ${data.studentUin}</td></tr>
+    <tr>${data.positioningEnabled ? `<td><span class="lbl">NO. IN CLASS:</span> ${data.totalStudents}</td><td><span class="lbl">POSITION:</span> ${formatPosition(data.position)}</td>` : ''}<td><span class="lbl">GENDER:</span> ${data.gender}</td><td colspan="2"><span class="lbl">STUDENT ID:</span> ${data.studentUin}</td></tr>
   </table>
   <table><tr><td class="sh" style="width:50%">Attendance</td><td class="sh">Weight / Height</td></tr></table>
   <table>
@@ -1139,8 +1143,7 @@ function buildSingleTermPrintHtml(
     <td><span class="lbl">PERFORMANCE:</span> ${data.percentage.toFixed(1)}%</td>
   </tr>
   <tr>
-    <td><span class="lbl">NO. IN CLASS:</span> ${data.totalStudents}</td>
-    <td><span class="lbl">POSITION:</span> ${formatPosition(data.position)}</td>
+    ${data.positioningEnabled ? `<td><span class="lbl">NO. IN CLASS:</span> ${data.totalStudents}</td><td><span class="lbl">POSITION:</span> ${formatPosition(data.position)}</td>` : ''}
     <td><span class="lbl">GENDER:</span> ${data.gender}</td>
     <td colspan="2"><span class="lbl">STUDENT ID:</span> ${data.studentUin}</td>
   </tr>
@@ -1296,8 +1299,7 @@ function buildCumulativePrintHtml(
   </tr>
   <tr>
     <td><span class="lbl">STUDENT ID:</span> ${data.studentUin}</td>
-    <td><span class="lbl">NO. IN CLASS:</span> ${data.totalStudents}</td>
-    <td><span class="lbl">POSITION:</span> ${formatPosition(data.cumulativePosition)}</td>
+    ${data.positioningEnabled ? `<td><span class="lbl">NO. IN CLASS:</span> ${data.totalStudents}</td><td><span class="lbl">POSITION:</span> ${formatPosition(data.cumulativePosition)}</td>` : ''}
     <td><span class="lbl">GENDER:</span> ${data.gender}</td>
   </tr>
 </table>

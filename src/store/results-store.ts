@@ -48,6 +48,7 @@ export interface SingleTermReportCardDto {
   percentage: number
   position: number
   totalStudents: number
+  positioningEnabled: boolean
   principalRemark: string
   classTeacherComment: string | null
   schoolName: string
@@ -82,6 +83,7 @@ export interface SingleMidTermReportCardDto {
   percentage: number
   position: number
   totalStudents: number
+  positioningEnabled: boolean
   principalRemark: string
   nextTermBeginsOn: string | null
   classTeacherComment: string | null
@@ -115,6 +117,7 @@ export interface CumulativeReportCardDto {
   cumulativePercentage: number
   cumulativePosition: number
   totalStudents: number
+  positioningEnabled: boolean
   principalRemark: string
   classTeacherComment: string | null
   schoolName: string
@@ -200,6 +203,7 @@ export interface SingleTermReportCardDto {
   percentage: number
   position: number
   totalStudents: number
+  positioningEnabled: boolean
   principalRemark: string
   schoolName: string
   schoolLogo: string | null
@@ -228,6 +232,7 @@ export interface CumulativeReportCardDto {
   cumulativePercentage: number
   cumulativePosition: number
   totalStudents: number
+  positioningEnabled: boolean
   principalRemark: string
   schoolName: string
   schoolLogo: string | null
